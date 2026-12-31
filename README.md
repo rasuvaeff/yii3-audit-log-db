@@ -87,13 +87,25 @@ The migration creates:
 | `action` | VARCHAR(64) | `create` / `update` / `delete` / custom |
 | `subject_type` | VARCHAR(255) | entity type, e.g. `order` |
 | `subject_id` | VARCHAR(255) | entity id |
-| `changes` | TEXT | JSON array of `{field, old, new}` objects |
+| `changes` | TEXT; LONGTEXT on MySQL/MariaDB | JSON array of `{field, old, new}` objects |
 | `occurred_at` | VARCHAR(30) | `Y-m-d H:i:s` UTC |
 | `request_id` | VARCHAR(255) NULL | from `AuditMetadata` |
 | `ip` | VARCHAR(45) NULL | from `AuditMetadata` |
 | `user_agent` | TEXT NULL | from `AuditMetadata` |
 
 Indexes: `(subject_type, subject_id, occurred_at)`, `(actor_type, actor_id, occurred_at)`, `(occurred_at)`.
+
+`M261231000000WidenAuditLogChanges` widens `changes` to `LONGTEXT` on MySQL and
+MariaDB, where `TEXT` ends at 65,535 bytes. It does nothing on other databases.
+
+MySQL and MariaDB commit every DDL statement on its own. If the first migration
+stops after `CREATE TABLE`, for example because the user may not create indexes,
+the next run says that the table already exists. Drop the empty table and run
+`migrate:up` again.
+
+On PostgreSQL a failed `write()` aborts the transaction it is called in. Do not
+catch it and commit: the server rolls back everything, and `commit()` does not
+report it.
 
 ## Yii3 config-plugin
 

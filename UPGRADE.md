@@ -1,5 +1,12 @@
 # Upgrade guide
 
+## 2.0 → 2.1
+
+Run `migrate:up`. On MySQL and MariaDB `M261231000000WidenAuditLogChanges`
+changes `changes` from `TEXT` to `LONGTEXT`. The server rebuilds the table and
+blocks writes to it meanwhile, so plan it for a large audit log. A column you
+have already widened is left alone. On other databases nothing changes.
+
 ## 1.x → 2.0
 
 The bundled migration moved into the package namespace:
