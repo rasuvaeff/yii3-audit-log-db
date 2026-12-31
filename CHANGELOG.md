@@ -5,8 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 2.1.0 — 2026-12-31
 
+- **Fixed:** on MySQL and MariaDB an event with more than 65,535 bytes of `changes` could not be written: `write()` failed, and without strict mode the server cut the JSON and said nothing. The new migration `M261231000000WidenAuditLogChanges` makes the column `LONGTEXT` there; run `migrate:up`. The table is rebuilt, see UPGRADE.md. PostgreSQL and SQLite are not touched (#24).
+- Documentation: a migration that stops halfway on MySQL or MariaDB, and a failed `write()` inside a PostgreSQL transaction.
 - Mutation testing now counts code the tests execute without naming it in `#[Covers]`
   (`infection --with-uncovered`), with `PublicVisibility` off and default-parameter
   signature lines ignored; unit tests added for `DbAuditWriter::write()` (SQLite in memory) and for reuse of the cached UTC zone. No `src/` changes.

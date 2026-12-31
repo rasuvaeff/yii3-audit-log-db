@@ -14,7 +14,7 @@ composer require rasuvaeff/yii3-audit-log rasuvaeff/yii3-audit-log-db
 - `changes` column: JSON array `[{"field":"x","old":…,"new":…}]`.
 - `occurred_at` stored as `Y-m-d H:i:s` UTC regardless of input timezone.
 - Table name validated: `/^[A-Za-z_]\w*(\.[A-Za-z_]\w*)?$/`.
-- Must run migration `Rasuvaeff\Yii3AuditLogDb\Migration\M260620000000CreateAuditLogTable` before first write (namespaced since 2.0).
+- Must run migration `Rasuvaeff\Yii3AuditLogDb\Migration\M260620000000CreateAuditLogTable` before first write (namespaced since 2.0), then `M261231000000WidenAuditLogChanges` (`changes` to LONGTEXT on MySQL/MariaDB, no-op elsewhere). Registering the namespace runs both.
 - Table name flows params → `AuditLogTableName` (VO) → both the writer and the migration. Index names are derived from it (`idx_<table>_subject`, …).
 
 ## API reference

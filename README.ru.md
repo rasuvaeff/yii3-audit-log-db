@@ -89,13 +89,26 @@ return [
 | `action` | VARCHAR(64) | `create` / `update` / `delete` / кастомное |
 | `subject_type` | VARCHAR(255) | тип сущности, например `order` |
 | `subject_id` | VARCHAR(255) | идентификатор сущности |
-| `changes` | TEXT | JSON-массив объектов `{field, old, new}` |
+| `changes` | TEXT; LONGTEXT в MySQL/MariaDB | JSON-массив объектов `{field, old, new}` |
 | `occurred_at` | VARCHAR(30) | `Y-m-d H:i:s` UTC |
 | `request_id` | VARCHAR(255) NULL | из `AuditMetadata` |
 | `ip` | VARCHAR(45) NULL | из `AuditMetadata` |
 | `user_agent` | TEXT NULL | из `AuditMetadata` |
 
 Индексы: `(subject_type, subject_id, occurred_at)`, `(actor_type, actor_id, occurred_at)`, `(occurred_at)`.
+
+`M261231000000WidenAuditLogChanges` расширяет `changes` до `LONGTEXT` в MySQL и
+MariaDB, где `TEXT` заканчивается на 65 535 байтах. В других базах она ничего не
+делает.
+
+MySQL и MariaDB фиксируют каждую DDL-команду отдельно. Если первая миграция
+остановилась после `CREATE TABLE`, например потому что пользователю нельзя
+создавать индексы, следующий запуск скажет, что таблица уже есть. Удалите пустую
+таблицу и запустите `migrate:up` снова.
+
+В PostgreSQL неудачный `write()` обрывает транзакцию, в которой его вызвали. Не
+перехватывайте его, чтобы затем сделать commit: сервер откатит всё, а `commit()`
+об этом не сообщит.
 
 ## config-plugin Yii3
 

@@ -17,6 +17,8 @@ Public API:
 - `AuditLogTableName` — the table name as a type; also derives the index-name base.
 - `Migration\M260620000000CreateAuditLogTable` — creates the table with
   subject/actor/occurred_at indexes; takes `AuditLogTableName`.
+- `Migration\M261231000000WidenAuditLogChanges` — `changes` to `LONGTEXT` on
+  MySQL and MariaDB, a no-op elsewhere.
 
 Internal:
 - `AuditEventSerializer` — maps `AuditEvent` → row array; `changes` column is JSON.
